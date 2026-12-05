@@ -8,14 +8,14 @@
 </head>
 <body>
   <header>
-    <h1>ULGMC</h1>
+    <h1><a href="index.html">ULGMC</a></h1>
     <nav>
       <a href="index.html">Home</a>
       <a href="meets.html">Meets</a>
       <a href="huts.html">Huts</a>
       <a href="https://www.ulgmc.org/join">Join</a>
       <a href="https://www.ulgmc.org/about">About</a>
-      <a href="https://www.ulgmc.org/contact">Contact</a>
+      <a href="contact.html">Contact</a>
     </nav>
   </header>
 
@@ -50,6 +50,9 @@
         <p class="meta">Near Hathersage, Peak District</p>
       </a>
     </div>
+
+    <h2>Photos</h2>
+    <div class="strip" id="strip"></div>
   </main>
 
   <section class="cta">
@@ -58,5 +61,38 @@
   </section>
 
   <footer>© ULGMC</footer>
+
+  <script>
+    fetch('images/photos.json')
+      .then(r => r.json())
+      .then(photos => {
+        if (!photos.length) return;
+        const strip = document.getElementById('strip');
+        const show = Math.min(4, photos.length);
+        let start = 0;
+
+        function draw() {
+          strip.innerHTML = '';
+          for (let i = 0; i < show; i++) {
+            const name = photos[(start + i) % photos.length];
+            const img = document.createElement('img');
+            img.src = 'images/' + name;
+            img.alt = name.replace(/\.[^.]+$/, '').replace(/[_-]/g, ' ');
+            strip.appendChild(img);
+          }
+        }
+
+        draw();
+        setInterval(() => {
+          strip.classList.add('fade');
+          setTimeout(() => {
+            start = (start + 1) % photos.length;
+            draw();
+            strip.classList.remove('fade');
+          }, 400);
+        }, 4000);
+      })
+      .catch(() => {});
+  </script>
 </body>
 </html>
