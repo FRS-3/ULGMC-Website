@@ -8,3 +8,14 @@ mainpage: http://localhost:8000
 huts: http://localhost:8000/huts.html
 
 Some webpages link back to the old website. This will need to be udpated after the AGM 
+
+# Photo Carousel 
+
+Upload photos to the image folder then run this line in the terminal. This will convert from HEIC to JPG. 
+
+bash convert_photos.sh
+
+To update the photo carousel run the following line in terminal 
+
+python3 build_gallery.py 
+

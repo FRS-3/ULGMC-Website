@@ -30,6 +30,9 @@
     <h2>Welcome</h2>
     <p>ULGMC was founded in 1950 for former members of the University of London Mountaineering Club and the University of London. Today we welcome members from all walks of life. We run regular meets to the Peak District, Snowdonia, the Lake District, the Cairngorms, the Brecon Beacons, Cornwall, the Alps and many more places.</p>
 
+    <h2></h2>
+    <div class="strip" id="strip"></div>
+
     <h2>Upcoming meets</h2>
     <div class="cards">
       <a class="card card-link" href="meets.html">
@@ -51,10 +54,7 @@
       </a>
     </div>
 
-    <h2>Photos</h2>
-    <div class="strip" id="strip"></div>
-  </main>
-
+</body></main>
   <section class="cta">
     <h2>Come climbing with us</h2>
     <a class="button" href="https://www.ulgmc.org/join">Become a member</a>
@@ -67,6 +67,13 @@
       .then(r => r.json())
       .then(photos => {
         if (!photos.length) return;
+
+        // Shuffle (Fisher-Yates) so the order is different on every visit
+        for (let i = photos.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [photos[i], photos[j]] = [photos[j], photos[i]];
+        }
+
         const strip = document.getElementById('strip');
         const show = Math.min(4, photos.length);
         let start = 0;
@@ -96,3 +103,11 @@
   </script>
 </body>
 </html>
+
+<h2>For students and recent graduates</h2>
+<div class="cards">
+  <a class="card card-link" href="ulmc.html">
+    <h3>ULMC</h3>
+    <p class="meta">The University of London Mountaineering Club: weekly climbing, monthly trips, Scotland and the Alps</p>
+  </a>
+</div>
