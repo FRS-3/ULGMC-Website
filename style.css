@@ -29,3 +29,8 @@ table { border-collapse:collapse; width:100%; background:#fff; }
 th, td { border:1px solid #ddd; padding:.5rem; text-align:left; }
 
 footer { text-align:center; color:#777; font-size:.9rem; padding:2rem 1rem; }
+
+header h1 a { color:#fff; text-decoration:none; }
+header h1 a:hover { color:var(--accent); }
+
+.card img { width:100%; height:200px; object-fit:cover; border-radius:6px; margin-bottom:.75rem; }
