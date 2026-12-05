@@ -8,14 +8,15 @@
 </head>
 <body>
   <header>
-    <h1>University of London Graduate Mountaineering Club</h1>
+    <h1><a href="index.html">ULGMC</a></h1>
     <nav>
       <a href="index.html">Home</a>
       <a href="meets.html">Meets</a>
       <a href="huts.html">Huts</a>
+      <a href="ulmc.html">ULMC</a>
       <a href="https://www.ulgmc.org/join">Join</a>
       <a href="https://www.ulgmc.org/about">About</a>
-      <a href="https://www.ulgmc.org/contact">Contact</a>
+      <a href="contact.html">Contact</a>
     </nav>
   </header>
 
@@ -25,9 +26,9 @@
 
     <div class="cards">
       <div class="card">
+        <img src="images/caseg_photo.jpg" alt="Caseg Fraith hut in the Ogwen Valley">
         <h3>Caseg Fraith</h3>
         <p class="meta">Near Capel Curig, Snowdonia</p>
-        <img src="images/caseg_photo.jpg" alt="Caseg Fraith hut in the Ogwen Valley">
         <p>Near the top of the pass between the Llugwy and Ogwen valleys, beneath Tryfan and 3.5 miles north-west of Capel Curig on the A5. A large hut with electric cooking and lighting, foam mattresses, running water, flush toilets and two showers.</p>
         <p>Ideal for walking on the Glyderau, Carneddau and Moel Siabod, and for climbing on Tryfan, in Cwm Idwal and on the Carneddau. Llanberis, Cloggy and Tremadog are within reach with transport.</p>
         <a class="button" href="https://caseg.ulgmc.org/">More details</a>
@@ -35,9 +36,9 @@
       </div>
 
       <div class="card">
+        <img src="images/falcliffe_bad.jpeg" alt="Fallcliffe Cottage in the Peak District">
         <h3>Fallcliffe Cottage</h3>
         <p class="meta">Near Hathersage, Peak District</p>
-        <img src="images/falcliffe_bad.jpeg" alt="Falcliffe Cottage in the Peak District">
         <p>1.5 miles south of Hathersage on the west side of the B6001. Smaller than Caseg but with similar facilities: space for 16 in Alpine-style bunks, electric lighting and cooking, a living room, three bedrooms, a kitchen, and a washroom with shower and flush toilets.</p>
         <p>Froggatt, Stanage, Curbar, Lawrencefield, Millstone, Stoney Middleton and many other crags are all within easy reach.</p>
         <a class="button" href="https://fallcliffe.ulgmc.org/">More details</a>
@@ -46,9 +47,80 @@
     </div>
 
     <h2>Hut availability</h2>
-    <p>Calendar coming soon.</p>
+    <p class="cal-note">Example layout only. These are not real bookings.</p>
+    <p>To request a booking, use the hut websites: <a href="https://caseg.ulgmc.org/booking-information/booking-form/">Caseg Fraith</a> or <a href="https://fallcliffe.ulgmc.org/booking-information/booking-form/">Fallcliffe Cottage</a>.</p>
+
+    <div class="cal">
+      <div class="cal-head">
+        <button id="cal-prev" aria-label="Previous month">&#10094;</button>
+        <h3 id="cal-title"></h3>
+        <button id="cal-next" aria-label="Next month">&#10095;</button>
+      </div>
+      <div class="cal-legend">
+        <span class="key caseg"></span> Caseg Fraith
+        <span class="key fall"></span> Fallcliffe Cottage
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
   </main>
 
   <footer>© ULGMC</footer>
+
+  <script>
+    // Made-up example bookings. Dates are YYYY-MM-DD, end date included.
+    const bookings = [
+      { hut:'caseg', start:'2026-12-11', end:'2026-12-13', label:'Booked' },
+      { hut:'fall',  start:'2026-12-05', end:'2026-12-06', label:'Booked' },
+      { hut:'fall',  start:'2026-12-18', end:'2026-12-20', label:'Booked' },
+      { hut:'caseg', start:'2026-12-28', end:'2027-01-03', label:'New Year Meet' },
+      { hut:'fall',  start:'2027-01-09', end:'2027-01-10', label:'Booked' },
+      { hut:'caseg', start:'2027-01-16', end:'2027-01-17', label:'Booked' }
+    ];
+
+    let view = new Date(2026, 11, 1);
+    const grid = document.getElementById('cal-grid');
+    const title = document.getElementById('cal-title');
+    const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+    function render() {
+      const y = view.getFullYear(), m = view.getMonth();
+      title.textContent = view.toLocaleString('en-GB', { month:'long', year:'numeric' });
+      grid.innerHTML = '';
+
+      ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(d => {
+        const h = document.createElement('div');
+        h.className = 'cal-dow';
+        h.textContent = d;
+        grid.appendChild(h);
+      });
+
+      const offset = (new Date(y, m, 1).getDay() + 6) % 7;
+      const days = new Date(y, m + 1, 0).getDate();
+
+      for (let i = 0; i < offset; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'cal-day blank';
+        grid.appendChild(blank);
+      }
+
+      for (let d = 1; d <= days; d++) {
+        const cell = document.createElement('div');
+        cell.className = 'cal-day';
+        cell.innerHTML = `<span class="num">${d}</span>`;
+        const date = iso(y, m, d);
+        bookings.filter(b => date >= b.start && date <= b.end).forEach(b => {
+          const chip = document.createElement('div');
+          chip.className = 'chip ' + b.hut;
+          chip.textContent = b.label;
+          cell.appendChild(chip);
+        });
+        grid.appendChild(cell);
+      }
+    }
+
+    document.getElementById('cal-prev').onclick = () => { view.setMonth(view.getMonth() - 1); render(); };
+    document.getElementById('cal-next').onclick = () => { view.setMonth(view.getMonth() + 1); render(); };
+    render();
+  </script>
 </body>
 </html>
