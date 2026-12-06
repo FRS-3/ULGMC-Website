@@ -64,3 +64,8 @@ header h1 a:hover { color:var(--accent); }
   .cal-day { min-height:56px; font-size:.7rem; }
   .chip { font-size:.6rem; }
 }
+
+table.meets { width: 100%; border-collapse: collapse; }
+table.meets th { background: #003a70; color: #fff; text-align: left; padding: .6rem .8rem; }
+table.meets td { padding: .6rem .8rem; border-top: 1px solid #d5dfec; vertical-align: top; }
+table.meets tbody tr:nth-child(even) { background: #f3f7fc; }
