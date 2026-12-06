@@ -65,7 +65,12 @@ header h1 a:hover { color:var(--accent); }
   .chip { font-size:.6rem; }
 }
 
-table.meets { width: 100%; border-collapse: collapse; }
-table.meets th { background: #003a70; color: #fff; text-align: left; padding: .6rem .8rem; }
-table.meets td { padding: .6rem .8rem; border-top: 1px solid #d5dfec; vertical-align: top; }
-table.meets tbody tr:nth-child(even) { background: #f3f7fc; }
+table.meets { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+table.meets th { background: var(--green); color: #fff; text-align: left; padding: .7rem .9rem; border: 0; }
+table.meets td { padding: .7rem .9rem; border: 0; border-top: 1px solid #e6e2d8; vertical-align: top; }
+table.meets tbody tr:nth-child(even) { background: var(--bg); }
+table.meets td:first-child { font-weight: 700; color: var(--green); white-space: nowrap; }
+table.meets td:nth-child(2) { font-weight: 600; }
+table.meets em { color: #666; }
+
+.meets-wrap { overflow-x: auto; }
