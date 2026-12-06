@@ -7,6 +7,12 @@ mainpage: http://localhost:8000
 
 huts: http://localhost:8000/huts.html
 
+The links above only work on local machines
+
+The following link is the site when you push to github 
+
+Mainpage: https://frs-3.github.io/ULGMC-Website/
+
 Some webpages link back to the old website. This will need to be udpated after the AGM 
 
 # Photo Carousel 
