@@ -1,0 +1,77 @@
+/* ---- Meets page: details. Append this to style.css, and delete the old
+        "table.meets tr[hidden]" rule if you added it earlier ---- */
+
+table.meets tr.is-filtered,
+table.meets tr[hidden] {
+  display: none;
+}
+
+/* Meet name acts as the expand/collapse button */
+.toggle {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+
+.toggle:hover {
+  text-decoration-style: solid;
+}
+
+.chev {
+  display: inline-block;
+  transition: transform 0.15s;
+}
+
+.toggle[aria-expanded="true"] .chev {
+  transform: rotate(90deg);
+}
+
+/* Expanded description row */
+tr.detail-row td {
+  background: #fafafa;
+  padding: 1rem;
+}
+
+.detail {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+}
+
+.detail img {
+  flex: 0 0 auto;
+  width: 320px;
+  max-width: 40%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.detail-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.detail-text p {
+  margin: 0 0 0.6rem;
+}
+
+.detail-text p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .detail {
+    flex-direction: column;
+  }
+  .detail img {
+    width: 100%;
+    max-width: 100%;
+  }
+}

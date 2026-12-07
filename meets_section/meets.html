@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ULGMC - Meets</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header>
+    <h1><a href="../index.html">ULGMC</a></h1>
+    <nav>
+      <a href="../index.html">Home</a>
+      <a href="meets.html">Meets</a>
+      <a href="../huts.html">Huts</a>
+      <a href="../ulmc.html">ULMC</a>
+      <a href="../archive.html">History</a>
+      <a href="https://www.ulgmc.org/join">Join</a>
+      <a href="https://www.ulgmc.org/about">About</a>
+      <a href="../contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2>Meets list 2026/27</h2>
+    <p>Select a meet name to see a description and photo.</p>
+
+    <div id="filters" class="filters" aria-label="Filter meets by activity"></div>
+
+    <div class="table-wrap">
+      <table class="meets">
+        <thead>
+          <tr><th>Date</th><th>Meet</th><th>Location</th><th>Host</th><th>Activities</th></tr>
+        </thead>
+        <tbody>
+        <!-- MEETS START -->
+        <!-- MEETS END -->
+        </tbody>
+      </table>
+    </div>
+
+    <p id="no-results" hidden>No meets match that activity.</p>
+    <p><em>Italics</em> denote unconfirmed details.</p>
+
+    <div class="card">
+      <h3>Key</h3>
+      <ul class="key">
+        <li>👶 Children welcome</li>
+        <li>⏰ Early booking required</li>
+        <li>🐕 Dogs welcome</li>
+        <li>🎓 Instruction for beginners/children available</li>
+        <li>⛺ Camping meet</li>
+        <li>🏦 Bank holiday</li>
+        <li>🔥 Fire</li>
+        <li>🍽️ Communal feast</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Attending or leading a meet</h3>
+      <p><strong>Members:</strong> contact meet leaders directly to attend meets.</p>
+      <p>Thinking of running a meet?</p>
+      <a class="button" href="../contact.html">Contact the meets secretary</a>
+    </div>
+  </main>
+
+  <footer>© ULGMC</footer>
+
+  <script>
+    (function () {
+      var table = document.querySelector("table.meets");
+      var rows = Array.prototype.slice.call(table.querySelectorAll("tr.meet-row"));
+      var filters = document.getElementById("filters");
+      var noResults = document.getElementById("no-results");
+
+      // Expand / collapse the description under a meet
+      table.addEventListener("click", function (e) {
+        var btn = e.target.closest(".toggle");
+        if (!btn) return;
+        var detail = document.getElementById(btn.getAttribute("aria-controls"));
+        var open = btn.getAttribute("aria-expanded") === "true";
+        btn.setAttribute("aria-expanded", open ? "false" : "true");
+        detail.hidden = open;
+      });
+
+      // Build filter buttons from the activities found in the table rows
+      var names = {};
+      rows.forEach(function (row) {
+        row.querySelectorAll(".tag").forEach(function (tag) {
+          names[tag.textContent.trim().toLowerCase()] = tag.textContent.trim();
+        });
+      });
+      var keys = Object.keys(names).sort();
+      if (!keys.length) return;
+
+      function makeButton(label, key) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "filter-btn";
+        b.textContent = label;
+        b.dataset.filter = key;
+        b.setAttribute("aria-pressed", "false");
+        filters.appendChild(b);
+        return b;
+      }
+
+      var allBtn = makeButton("All", "");
+      allBtn.classList.add("active");
+      allBtn.setAttribute("aria-pressed", "true");
+      keys.forEach(function (k) { makeButton(names[k], k); });
+
+      filters.addEventListener("click", function (e) {
+        var btn = e.target.closest(".filter-btn");
+        if (!btn) return;
+        var key = btn.dataset.filter;
+
+        filters.querySelectorAll(".filter-btn").forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+
+        var shown = 0;
+        rows.forEach(function (row) {
+          var acts = (row.dataset.activities || "").split("|");
+          var match = !key || acts.indexOf(key) !== -1;
+          row.classList.toggle("is-filtered", !match);
+          if (row.dataset.detail) {
+            document.getElementById(row.dataset.detail)
+              .classList.toggle("is-filtered", !match);
+          }
+          if (match) shown++;
+        });
+        noResults.hidden = shown !== 0;
+      });
+    })();
+  </script>
+</body>
+</html>
