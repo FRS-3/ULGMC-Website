@@ -35,7 +35,7 @@ XLSX = HERE / "meets.xlsx"
 # meets.html is in the main website folder
 PAGE = HERE.parent / "meets.html"
 
-IMAGES = HERE / "images"
+IMAGES = HERE.parent / "images"
 
 START = "<!-- MEETS START -->"
 END = "<!-- MEETS END -->"
@@ -156,9 +156,8 @@ def detail_html(meet):
 
         if image_path.is_file():
 
-            # Path relative to meets.html in website root
             src = escape(
-                "meets_section/images/" + meet["image"],
+                "images/" + meet["image"],
                 quote=True
             )
 
@@ -170,9 +169,7 @@ def detail_html(meet):
             )
 
         else:
-            print(
-                f"Warning: image not found: {image_path}"
-            )
+            print(f"Warning: image not found: {image_path}")
 
     # Add description paragraphs
     paragraphs = [
