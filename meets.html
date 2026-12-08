@@ -390,6 +390,25 @@
 
 </head>
 
+/* ---------------------------------------
+   SPACING BETWEEN MEETS
+--------------------------------------- */
+
+/* Create space between each meet */
+table.meets {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+/* Add a gap after each meet's description */
+table.meets tr.detail-row td {
+    border-bottom: 20px solid #f5f3ef;
+}
+
+/* Remove the gap after the final meet */
+table.meets tr.detail-row:last-child td {
+    border-bottom: none;
+}
 
 <body>
 
