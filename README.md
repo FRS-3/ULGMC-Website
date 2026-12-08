@@ -32,3 +32,10 @@ To update the photo carousel run the following line in terminal
 
 python3 build_gallery.py 
 
+
+# Building meets section 
+
+To build the meets section run this in the terminal: 
+
+python meets_section/build_meets.py   
+

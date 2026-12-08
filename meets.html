@@ -2,7 +2,6 @@
 <html lang="en">
 
 <head>
-
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -83,15 +82,27 @@
             background: #f0f0f0;
         }
 
+        .filter-btn:focus-visible,
+        .clear-btn:focus-visible {
+            outline: 2px solid #467a62;
+            outline-offset: 3px;
+        }
+
         .meet-results {
             margin: 1rem 0;
             color: #555;
             font-size: 0.95rem;
         }
 
+
         /* ---------------------------------------
            MEETS TABLE
         --------------------------------------- */
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
 
         table.meets {
             width: 100%;
@@ -110,99 +121,110 @@
             display: none;
         }
 
-        /* ---------------------------------------
-           CLICKABLE MEET ROWS
-        --------------------------------------- */
+        /* Main meet information */
 
-        table.meets tr.meet-row:has(.toggle) {
-            cursor: pointer;
+        table.meets tr.meet-row td {
+            background: #fff;
         }
 
-        table.meets tr.meet-row:has(.toggle):hover td {
-            background-color: #f0f5f2;
+        table.meets tr.meet-row td:nth-child(2) {
+            font-weight: 600;
         }
 
-        .toggle {
-            font: inherit;
-            color: inherit;
-            background: none;
-            border: none;
-            padding: 0;
-            text-align: left;
-            cursor: pointer;
-            text-decoration: none;
+        /* Activity tags */
+
+        .activities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
         }
 
-        .toggle:focus-visible,
-        .filter-btn:focus-visible,
-        .clear-btn:focus-visible {
-            outline: 2px solid #467a62;
-            outline-offset: 3px;
-        }
-
-        table.meets tr.meet-row:has(
-            .toggle[aria-expanded="true"]
-        ) td {
-            background-color: #edf4ef;
-        }
 
         /* ---------------------------------------
-           EXPANDED MEET DETAILS
+           MEET PHOTOGRAPH AND DESCRIPTION
         --------------------------------------- */
 
         tr.detail-row td {
             background: #fafafa;
             padding: 1rem;
+            border-bottom: 2px solid #ddd;
         }
 
-        .detail {
-            display: flex;
-            gap: 1.25rem;
-            align-items: flex-start;
+        /* Two-column layout */
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 30% minmax(0, 1fr);
+            gap: 1.5rem;
+            align-items: start;
         }
 
-        .detail img {
-            flex: 0 0 auto;
-            width: 320px;
-            max-width: 40%;
-            height: auto;
-            border-radius: 6px;
+        /* Photograph fills its column */
+
+        .detail-grid img {
+            display: block;
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
         }
+
+        /* Description fills remaining column */
 
         .detail-text {
-            flex: 1 1 auto;
             min-width: 0;
+            width: 100%;
+            height: auto;
+            max-height: none;
+            overflow: visible;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            line-height: 1.6;
+            font-weight: 400;
         }
 
+.detail-text p {
+    margin: 0 0 0.75rem;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    display: block;
+    white-space: normal;
+}
         .detail-text p {
-            margin: 0 0 0.6rem;
+            margin: 0 0 0.75rem;
+            font-weight: 400;
         }
 
         .detail-text p:last-child {
             margin-bottom: 0;
         }
 
+
         /* ---------------------------------------
-           MOBILE
+           MOBILE LAYOUT
         --------------------------------------- */
 
         @media (max-width: 600px) {
-
-            .detail {
-                flex-direction: column;
-            }
-
-            .detail img {
-                width: 100%;
-                max-width: 100%;
-            }
 
             .meet-search {
                 max-width: 100%;
             }
 
-            .table-wrap {
-                overflow-x: auto;
+            .detail-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .detail-grid img {
+                width: 100%;
+                height: auto;
+                max-height: 260px;
+                object-fit: cover;
+            }
+
+            table.meets {
+                min-width: 650px;
             }
 
         }
@@ -221,13 +243,13 @@
     </h1>
 
     <nav>
-      <a href="index.html">Home</a>
-      <a href="meets.html">Meets</a>
-      <a href="huts.html">Huts</a>
-      <a href="archive.html">History</a>
-      <a href="join.html">Join</a>
-      <a href="contact.html">Contact</a>
-      <a href="ulmc.html">ULMC</a>
+        <a href="index.html">Home</a>
+        <a href="meets.html">Meets</a>
+        <a href="huts.html">Huts</a>
+        <a href="archive.html">History</a>
+        <a href="join.html">Join</a>
+        <a href="contact.html">Contact</a>
+        <a href="ulmc.html">ULMC</a>
     </nav>
 
 </header>
@@ -240,13 +262,12 @@
     <p>
         Explore our upcoming meets, from climbing and hillwalking
         to social weekends and family-friendly trips.
-        Select a meet to view additional information where available.
+        Browse the photographs and descriptions below to find
+        a meet that interests you.
     </p>
 
 
-    <!-- ---------------------------------------
-         SEARCH AND FILTERS
-    --------------------------------------- -->
+    <!-- SEARCH AND FILTERS -->
 
     <div class="meet-controls">
 
@@ -290,16 +311,13 @@
     </div>
 
 
-    <!-- ---------------------------------------
-         MEETS TABLE
-    --------------------------------------- -->
+    <!-- MEETS TABLE -->
 
     <div class="table-wrap">
 
         <table class="meets">
 
             <thead>
-
                 <tr>
                     <th>Date</th>
                     <th>Meet</th>
@@ -307,48 +325,47 @@
                     <th>Host</th>
                     <th>Activities</th>
                 </tr>
-
             </thead>
 
             <tbody>
 
                 <!-- MEETS START -->
 
-<tr class="meet-row" data-activities="climbing|hillwalking" data-detail="detail-1"><td>Dec 11th – 13th</td><td><button type="button" class="toggle" aria-expanded="false" aria-controls="detail-1">Early December Meet</button></td><td>Fallcliffe Cottage, Peak District</td><td>Alexander Campbell Cleere</td><td><div class="activities"><span class="tag">Climbing</span><span class="tag">Hillwalking</span></div></td></tr>
-<tr class="detail-row" id="detail-1" hidden><td colspan="5"><div class="detail"><img src="images/img_0445.jpg" alt="Early December Meet" loading="lazy"><div class="detail-text"><p>A weekend based at Fallcliffe Cottage in the Peak District, with opportunities for climbing and hillwalking. A chance to enjoy the local crags and hills before the winter season gets underway.</p></div></div></td></tr>
+<tr class="meet-row" data-activities="climbing|hillwalking"><td>Dec 11th – 13th</td><td>Early December Meet</td><td>Fallcliffe Cottage, Peak District</td><td>Alexander Campbell Cleere</td><td><div class="activities"><span class="tag">Climbing</span><span class="tag">Hillwalking</span></div></td></tr>
+<tr class="detail-row"><td colspan="5"><div class="detail-grid"><img src="images/img_0445.jpg" alt="Early December Meet" loading="lazy"><div class="detail-text"><p>A weekend based at Fallcliffe Cottage in the Peak District, with opportunities for climbing and hillwalking. A chance to enjoy the local crags and hills before the winter season gets underway.</p></div></div></td></tr>
 
-<tr class="meet-row" data-activities="hillwalking|winter walking|feast" data-detail="detail-2"><td>Dec 28th – Jan 3rd</td><td><button type="button" class="toggle" aria-expanded="false" aria-controls="detail-2">New Year Meet</button></td><td>Caseg Fraith, Eryri</td><td>Elanor Mott</td><td><div class="activities"><span class="tag">Hillwalking</span><span class="tag">Winter walking</span><span class="tag">Feast</span></div></td></tr>
-<tr class="detail-row" id="detail-2" hidden><td colspan="5"><div class="detail"><img src="images/img_0445.jpg" alt="New Year Meet" loading="lazy"><div class="detail-text"><p>Celebrate the New Year at Caseg Fraith in Eryri, with winter walking and hillwalking in the surrounding mountains. The meet will also include a communal feast to welcome the year ahead.</p></div></div></td></tr>
+<tr class="meet-row" data-activities="hillwalking|winter walking|feast"><td>Dec 28th – Jan 3rd</td><td>New Year Meet</td><td>Caseg Fraith, Eryri</td><td>Elanor Mott</td><td><div class="activities"><span class="tag">Hillwalking</span><span class="tag">Winter walking</span><span class="tag">Feast</span></div></td></tr>
+<tr class="detail-row"><td colspan="5"><div class="detail-grid"><img src="images/img_0445.jpg" alt="New Year Meet" loading="lazy"><div class="detail-text"><p>Celebrate the New Year at Caseg Fraith in Eryri, with winter walking and hillwalking in the surrounding mountains. The meet will also include a communal feast to welcome the year ahead.</p></div></div></td></tr>
 
-<tr class="meet-row" data-activities="winter climbing" data-detail="detail-3"><td>Feb 15th – 19th</td><td><button type="button" class="toggle" aria-expanded="false" aria-controls="detail-3">Winter Trip</button></td><td><em>TBC</em></td><td>James Norris</td><td><div class="activities"><span class="tag">Winter climbing</span></div></td></tr>
-<tr class="detail-row" id="detail-3" hidden><td colspan="5"><div class="detail"><img src="images/img_0445.jpg" alt="Winter Trip" loading="lazy"><div class="detail-text"><p>A winter climbing trip offering the opportunity to explore more challenging conditions and terrain. The destination and further details are still to be confirmed.</p></div></div></td></tr>
+<tr class="meet-row" data-activities="winter climbing"><td>Feb 15th – 19th</td><td>Winter Trip</td><td><em>TBC</em></td><td>James Norris</td><td><div class="activities"><span class="tag">Winter climbing</span></div></td></tr>
+<tr class="detail-row"><td colspan="5"><div class="detail-grid"><img src="images/img_0445.jpg" alt="Winter Trip" loading="lazy"><div class="detail-text"><p>A winter climbing trip offering the opportunity to explore more challenging conditions and terrain. The destination and further details are still to be confirmed.</p></div></div></td></tr>
 
-<tr class="meet-row" data-activities="climbing|hillwalking" data-detail="detail-4"><td>Mar 25th – 31st</td><td><button type="button" class="toggle" aria-expanded="false" aria-controls="detail-4">Easter Meet</button></td><td>Caseg Fraith, Eryri</td><td>Elanor Mott &amp; Humphrey Allen</td><td><div class="activities"><span class="tag">Climbing</span><span class="tag">Hillwalking</span></div></td></tr>
-<tr class="detail-row" id="detail-4" hidden><td colspan="5"><div class="detail"><img src="images/img_0445.jpg" alt="Easter Meet" loading="lazy"><div class="detail-text"><p>Spend the Easter break at Caseg Fraith, with climbing and hillwalking in the mountains of Eryri. A long weekend with plenty of opportunities to explore the surrounding peaks and crags.</p></div></div></td></tr>
+<tr class="meet-row" data-activities="climbing|hillwalking"><td>Mar 25th – 31st</td><td>Easter Meet</td><td>Caseg Fraith, Eryri</td><td>Elanor Mott &amp; Humphrey Allen</td><td><div class="activities"><span class="tag">Climbing</span><span class="tag">Hillwalking</span></div></td></tr>
+<tr class="detail-row"><td colspan="5"><div class="detail-grid"><img src="images/img_0445.jpg" alt="Easter Meet" loading="lazy"><div class="detail-text"><p>Spend the Easter break at Caseg Fraith, with climbing and hillwalking in the mountains of Eryri. A long weekend with plenty of opportunities to explore the surrounding peaks and crags.</p></div></div></td></tr>
 
-<tr class="meet-row" data-activities="hillwalking" data-detail="detail-5"><td>Apr 30th – May 3rd</td><td><button type="button" class="toggle" aria-expanded="false" aria-controls="detail-5">Remembering Sam</button></td><td>Caseg Fraith, Eryri</td><td>Sviat Andre</td><td><div class="activities"><span class="tag">Hillwalking</span></div></td></tr>
-<tr class="detail-row" id="detail-5" hidden><td colspan="5"><div class="detail"><img src="images/img_0445.jpg" alt="Remembering Sam" loading="lazy"><div class="detail-text"><p>A gathering at Caseg Fraith in memory of Sam, bringing members together for a weekend in the mountains. The meet will focus on hillwalking and spending time together in Eryri.</p></div></div></td></tr>
+<tr class="meet-row" data-activities="hillwalking"><td>Apr 30th – May 3rd</td><td>Remembering Sam</td><td>Caseg Fraith, Eryri</td><td>Sviat Andre</td><td><div class="activities"><span class="tag">Hillwalking</span></div></td></tr>
+<tr class="detail-row"><td colspan="5"><div class="detail-grid"><img src="images/img_0445.jpg" alt="Remembering Sam" loading="lazy"><div class="detail-text"><p>A gathering at Caseg Fraith in memory of Sam, bringing members together for a weekend in the mountains. The meet will focus on hillwalking and spending time together in Eryri.</p></div></div></td></tr>
 
-<tr class="meet-row" data-activities="climbing|camping|bank holiday" data-detail="detail-6"><td>May 28th – Jun 4th</td><td><button type="button" class="toggle" aria-expanded="false" aria-controls="detail-6">Spring Bank Holiday</button></td><td>Trevedra Farm, Lands End</td><td>The Motts</td><td><div class="activities"><span class="tag">Climbing</span><span class="tag">Camping</span><span class="tag">Bank holiday</span></div></td></tr>
-<tr class="detail-row" id="detail-6" hidden><td colspan="5"><div class="detail"><img src="images/img_0445.jpg" alt="Spring Bank Holiday" loading="lazy"><div class="detail-text"><p>A camping meet at Trevedra Farm near Land&#x27;s End, making the most of the Cornish coastline. Expect opportunities for climbing, exploring the area and enjoying the longer spring days.</p></div></div></td></tr>
+<tr class="meet-row" data-activities="climbing|camping|bank holiday"><td>May 28th – Jun 4th</td><td>Spring Bank Holiday</td><td>Trevedra Farm, Lands End</td><td>The Motts</td><td><div class="activities"><span class="tag">Climbing</span><span class="tag">Camping</span><span class="tag">Bank holiday</span></div></td></tr>
+<tr class="detail-row"><td colspan="5"><div class="detail-grid"><img src="images/img_0445.jpg" alt="Spring Bank Holiday" loading="lazy"><div class="detail-text"><p>A camping meet at Trevedra Farm near Land&#x27;s End, making the most of the Cornish coastline. Expect opportunities for climbing, exploring the area and enjoying the longer spring days.</p></div></div></td></tr>
 
-<tr class="meet-row" data-activities="alpine" data-detail="detail-7"><td>Jun 19th – 30th</td><td><button type="button" class="toggle" aria-expanded="false" aria-controls="detail-7">Alps</button></td><td></td><td><em>?</em></td><td><div class="activities"><span class="tag">Alpine</span></div></td></tr>
-<tr class="detail-row" id="detail-7" hidden><td colspan="5"><div class="detail"><img src="images/img_0445.jpg" alt="Alps" loading="lazy"><div class="detail-text"><p>An alpine meet offering opportunities for mountaineering and exploring the high mountains. The destination and arrangements are still to be confirmed.</p></div></div></td></tr>
+<tr class="meet-row" data-activities="alpine"><td>Jun 19th – 30th</td><td>Alps</td><td></td><td><em>?</em></td><td><div class="activities"><span class="tag">Alpine</span></div></td></tr>
+<tr class="detail-row"><td colspan="5"><div class="detail-grid"><img src="images/img_0445.jpg" alt="Alps" loading="lazy"><div class="detail-text"><p>An alpine meet offering opportunities for mountaineering and exploring the high mountains. The destination and arrangements are still to be confirmed.</p></div></div></td></tr>
 
-<tr class="meet-row" data-activities="climbing" data-detail="detail-8"><td><em>June/July TBC</em></td><td><button type="button" class="toggle" aria-expanded="false" aria-controls="detail-8">Lundy Island</button></td><td><em>TBC</em></td><td>Alexander Campbell Cleere</td><td><div class="activities"><span class="tag">Climbing</span></div></td></tr>
-<tr class="detail-row" id="detail-8" hidden><td colspan="5"><div class="detail"><img src="images/img_0445.jpg" alt="Lundy Island" loading="lazy"><div class="detail-text"><p>A climbing meet on Lundy Island, known for its dramatic sea cliffs and granite climbing. A chance to experience climbing in a unique coastal setting.</p></div></div></td></tr>
+<tr class="meet-row" data-activities="climbing"><td><em>June/July TBC</em></td><td>Lundy Island</td><td><em>TBC</em></td><td>Alexander Campbell Cleere</td><td><div class="activities"><span class="tag">Climbing</span></div></td></tr>
+<tr class="detail-row"><td colspan="5"><div class="detail-grid"><img src="images/img_0445.jpg" alt="Lundy Island" loading="lazy"><div class="detail-text"><p>A climbing meet on Lundy Island, known for its dramatic sea cliffs and granite climbing. A chance to experience climbing in a unique coastal setting.</p></div></div></td></tr>
 
-<tr class="meet-row" data-activities="children|instruction" data-detail="detail-9"><td><em>Late July</em></td><td><button type="button" class="toggle" aria-expanded="false" aria-controls="detail-9">Kids Meet</button></td><td><em>TBC</em></td><td>Ian Ross</td><td><div class="activities"><span class="tag">Children</span><span class="tag">Instruction</span></div></td></tr>
-<tr class="detail-row" id="detail-9" hidden><td colspan="5"><div class="detail"><img src="images/img_0445.jpg" alt="Kids Meet" loading="lazy"><div class="detail-text"><p>A family-friendly meet with activities and instruction aimed at children and beginners. An opportunity for younger members to develop their skills and enjoy the outdoors.</p></div></div></td></tr>
+<tr class="meet-row" data-activities="children|instruction"><td><em>Late July</em></td><td>Kids Meet</td><td><em>TBC</em></td><td>Ian Ross</td><td><div class="activities"><span class="tag">Children</span><span class="tag">Instruction</span></div></td></tr>
+<tr class="detail-row"><td colspan="5"><div class="detail-grid"><img src="images/img_0445.jpg" alt="Kids Meet" loading="lazy"><div class="detail-text"><p>A family-friendly meet with activities and instruction aimed at children and beginners. An opportunity for younger members to develop their skills and enjoy the outdoors.</p></div></div></td></tr>
 
-<tr class="meet-row" data-activities="climbing|hillwalking|bank holiday" data-detail="detail-10"><td>Aug 26th – Sep 1st</td><td><button type="button" class="toggle" aria-expanded="false" aria-controls="detail-10">August Bank Holiday</button></td><td>Caseg Fraith, Eryri</td><td>Keith Mott</td><td><div class="activities"><span class="tag">Climbing</span><span class="tag">Hillwalking</span><span class="tag">Bank holiday</span></div></td></tr>
-<tr class="detail-row" id="detail-10" hidden><td colspan="5"><div class="detail"><img src="images/img_0445.jpg" alt="August Bank Holiday" loading="lazy"><div class="detail-text"><p>Make the most of the August Bank Holiday with a meet at Caseg Fraith in Eryri. Climbing and hillwalking opportunities are available across the surrounding mountains and valleys.</p></div></div></td></tr>
+<tr class="meet-row" data-activities="climbing|hillwalking|bank holiday"><td>Aug 26th – Sep 1st</td><td>August Bank Holiday</td><td>Caseg Fraith, Eryri</td><td>Keith Mott</td><td><div class="activities"><span class="tag">Climbing</span><span class="tag">Hillwalking</span><span class="tag">Bank holiday</span></div></td></tr>
+<tr class="detail-row"><td colspan="5"><div class="detail-grid"><img src="images/img_0445.jpg" alt="August Bank Holiday" loading="lazy"><div class="detail-text"><p>Make the most of the August Bank Holiday with a meet at Caseg Fraith in Eryri. Climbing and hillwalking opportunities are available across the surrounding mountains and valleys.</p></div></div></td></tr>
 
-<tr class="meet-row" data-activities="fire|feast|children" data-detail="detail-11"><td>Nov 5th – 7th</td><td><button type="button" class="toggle" aria-expanded="false" aria-controls="detail-11">Bonfire Meet</button></td><td>Fallcliffe Cottage, Peak District</td><td>The Motts</td><td><div class="activities"><span class="tag">Fire</span><span class="tag">Feast</span><span class="tag">Children</span></div></td></tr>
-<tr class="detail-row" id="detail-11" hidden><td colspan="5"><div class="detail"><img src="images/img_0445.jpg" alt="Bonfire Meet" loading="lazy"><div class="detail-text"><p>A family-friendly autumn gathering at Fallcliffe Cottage in the Peak District. Enjoy a communal feast, a fire and time together with fellow club members.</p></div></div></td></tr>
+<tr class="meet-row" data-activities="fire|feast|children"><td>Nov 5th – 7th</td><td>Bonfire Meet</td><td>Fallcliffe Cottage, Peak District</td><td>The Motts</td><td><div class="activities"><span class="tag">Fire</span><span class="tag">Feast</span><span class="tag">Children</span></div></td></tr>
+<tr class="detail-row"><td colspan="5"><div class="detail-grid"><img src="images/img_0445.jpg" alt="Bonfire Meet" loading="lazy"><div class="detail-text"><p>A family-friendly autumn gathering at Fallcliffe Cottage in the Peak District. Enjoy a communal feast, a fire and time together with fellow club members.</p></div></div></td></tr>
 
-<tr class="meet-row" data-activities="hillwalking|winter walking|feast" data-detail="detail-12"><td>Dec 29th – Jan 4th</td><td><button type="button" class="toggle" aria-expanded="false" aria-controls="detail-12">New Year Meet</button></td><td>Caseg Fraith, Eryri</td><td>Elanor Mott</td><td><div class="activities"><span class="tag">Hillwalking</span><span class="tag">Winter walking</span><span class="tag">Feast</span></div></td></tr>
-<tr class="detail-row" id="detail-12" hidden><td colspan="5"><div class="detail"><img src="images/img_0445.jpg" alt="New Year Meet" loading="lazy"><div class="detail-text"><p>Welcome the New Year at Caseg Fraith, with opportunities for winter walking and hillwalking in Eryri. A traditional club gathering combining mountain days with a communal feast.</p></div></div></td></tr>
+<tr class="meet-row" data-activities="hillwalking|winter walking|feast"><td>Dec 29th – Jan 4th</td><td>New Year Meet</td><td>Caseg Fraith, Eryri</td><td>Elanor Mott</td><td><div class="activities"><span class="tag">Hillwalking</span><span class="tag">Winter walking</span><span class="tag">Feast</span></div></td></tr>
+<tr class="detail-row"><td colspan="5"><div class="detail-grid"><img src="images/img_0445.jpg" alt="New Year Meet" loading="lazy"><div class="detail-text"><p>Welcome the New Year at Caseg Fraith, with opportunities for winter walking and hillwalking in Eryri. A traditional club gathering combining mountain days with a communal feast.</p></div></div></td></tr>
 <!-- MEETS END -->
 
             </tbody>
@@ -367,9 +384,7 @@
     </p>
 
 
-    <!-- ---------------------------------------
-         ATTENDING OR LEADING A MEET
-    --------------------------------------- -->
+    <!-- ATTENDING OR LEADING A MEET -->
 
     <div class="card">
 
@@ -415,13 +430,9 @@ document.addEventListener("DOMContentLoaded", function () {
     );
 
     const searchInput = document.getElementById("meet-search");
-
     const clearButton = document.getElementById("clear-filters");
-
     const filters = document.getElementById("filters");
-
     const noResults = document.getElementById("no-results");
-
     const meetCount = document.getElementById("meet-count");
 
     const selectedActivities = new Set();
@@ -438,7 +449,6 @@ document.addEventListener("DOMContentLoaded", function () {
         row.querySelectorAll(".tag").forEach(function (tag) {
 
             const name = tag.textContent.trim();
-
             const key = name.toLowerCase();
 
             if (name) {
@@ -455,13 +465,9 @@ document.addEventListener("DOMContentLoaded", function () {
         const button = document.createElement("button");
 
         button.type = "button";
-
         button.className = "filter-btn";
-
         button.textContent = label;
-
         button.dataset.filter = key;
-
         button.setAttribute("aria-pressed", "false");
 
         filters.appendChild(button);
@@ -472,7 +478,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     createFilter("All", "");
-
 
     Array.from(activityNames.keys())
         .sort()
@@ -521,10 +526,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         let shown = 0;
 
-
         rows.forEach(function (row) {
-
-            const text = row.textContent.toLowerCase();
 
             const activities = (
                 row.dataset.activities || ""
@@ -534,12 +536,12 @@ document.addEventListener("DOMContentLoaded", function () {
                     return activity.trim();
                 });
 
+            // Search main meet information
 
-            // Search by meet, location, host or activity
+            const text = row.textContent.toLowerCase();
 
             const matchesSearch =
                 !query || text.includes(query);
-
 
             // Match any selected activity
 
@@ -551,53 +553,31 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 });
 
-
             const visible =
                 matchesSearch && matchesActivity;
 
+            // Show/hide main meet row
 
             row.classList.toggle(
                 "is-filtered",
                 !visible
             );
 
+            // Show/hide photograph and description
 
-            // Keep expanded descriptions in sync
+            const nextRow = row.nextElementSibling;
 
-            if (row.dataset.detail) {
+            if (
+                nextRow &&
+                nextRow.classList.contains("detail-row")
+            ) {
 
-                const detail = document.getElementById(
-                    row.dataset.detail
+                nextRow.classList.toggle(
+                    "is-filtered",
+                    !visible
                 );
 
-                if (detail) {
-
-                    detail.classList.toggle(
-                        "is-filtered",
-                        !visible
-                    );
-
-                    if (!visible) {
-
-                        detail.hidden = true;
-
-                        const button = row.querySelector(".toggle");
-
-                        if (button) {
-
-                            button.setAttribute(
-                                "aria-expanded",
-                                "false"
-                            );
-
-                        }
-
-                    }
-
-                }
-
             }
-
 
             if (visible) {
                 shown++;
@@ -605,14 +585,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         });
 
-
-        // Results counter
+        // Update results counter
 
         meetCount.textContent =
             `Showing ${shown} of ${rows.length} meets`;
-
-
-        // No results message
 
         noResults.hidden = shown !== 0;
 
@@ -624,9 +600,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // ---------------------------------------
 
     searchInput.addEventListener("input", function () {
-
         applyFilters();
-
     });
 
 
@@ -642,7 +616,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const key = button.dataset.filter;
 
-
         if (key === "") {
 
             selectedActivities.clear();
@@ -657,9 +630,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-
         updateButtons();
-
         applyFilters();
 
     });
@@ -676,66 +647,7 @@ document.addEventListener("DOMContentLoaded", function () {
         selectedActivities.clear();
 
         updateButtons();
-
         applyFilters();
-
-    });
-
-
-    // ---------------------------------------
-    // EXPAND / COLLAPSE MEET DETAILS
-    // ---------------------------------------
-
-    table.addEventListener("click", function (event) {
-
-        const row = event.target.closest("tr.meet-row");
-
-        if (!row) return;
-
-        const button = row.querySelector(".toggle");
-
-        if (!button) return;
-
-        const detail = document.getElementById(
-            button.getAttribute("aria-controls")
-        );
-
-        if (!detail) return;
-
-        const isOpen =
-            button.getAttribute("aria-expanded") === "true";
-
-
-        // Close other expanded meets
-
-        table.querySelectorAll(".toggle").forEach(function (otherButton) {
-
-            if (otherButton === button) return;
-
-            otherButton.setAttribute(
-                "aria-expanded",
-                "false"
-            );
-
-            const otherDetail = document.getElementById(
-                otherButton.getAttribute("aria-controls")
-            );
-
-            if (otherDetail) {
-                otherDetail.hidden = true;
-            }
-
-        });
-
-
-        // Toggle selected meet
-
-        button.setAttribute(
-            "aria-expanded",
-            String(!isOpen)
-        );
-
-        detail.hidden = isOpen;
 
     });
 
@@ -745,7 +657,6 @@ document.addEventListener("DOMContentLoaded", function () {
     // ---------------------------------------
 
     updateButtons();
-
     applyFilters();
 
 });
