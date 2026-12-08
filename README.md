@@ -6,8 +6,9 @@ You can check the look of the website from the following links:
 First run these commands in order in a terminal 
 
 ULGMC-Website
-1. cd /Users/FlynnWork/Documents/ULGMC-Website
-2. python3 -m http.server 8000
+1. cd path/to/repository/ULGMC-Website
+2. mac : python3 -m http.server 8000
+2. windows: python -m http.server 8000
 
 mainpage: http://localhost:8000
 

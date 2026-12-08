@@ -1,126 +1,746 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ULGMC - Meets</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <header>
-    <h1><a href="index.html">ULGMC</a></h1>
-    <nav>
-      <a href="index.html">Home</a>
-      <a href="meets.html">Meets</a>
-      <a href="huts.html">Huts</a>
-      <a href="ulmc.html">ULMC</a>
-      <a href="archive.html">History</a>
-      <a href="https://www.ulgmc.org/join">Join</a>
-      <a href="https://www.ulgmc.org/about">About</a>
-      <a href="contact.html">Contact</a>
-    </nav>
-  </header>
 
-  <main>
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>ULGMC - Meets</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+
+        /* ---------------------------------------
+           SEARCH AND FILTER CONTROLS
+        --------------------------------------- */
+
+        .meet-controls {
+            margin: 1.5rem 0;
+        }
+
+        .meet-search {
+            display: block;
+            width: 100%;
+            max-width: 450px;
+            padding: 0.75rem;
+            margin-top: 0.75rem;
+            font: inherit;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .meet-search:focus {
+            outline: 2px solid #467a62;
+            outline-offset: 2px;
+        }
+
+        .filter-heading {
+            margin: 1.5rem 0 0.75rem;
+            font-weight: bold;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 0.9rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: #f5f5f5;
+            color: #222;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .filter-btn:hover {
+            background: #e5e5e5;
+        }
+
+        .filter-btn.active {
+            background: #467a62;
+            color: white;
+            border-color: #467a62;
+        }
+
+        .clear-btn {
+            padding: 0.5rem 0.9rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: white;
+            color: #222;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .clear-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .meet-results {
+            margin: 1rem 0;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        /* ---------------------------------------
+           MEETS TABLE
+        --------------------------------------- */
+
+        table.meets {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table.meets th,
+        table.meets td {
+            padding: 0.85rem;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        table.meets tr.is-filtered,
+        table.meets tr[hidden] {
+            display: none;
+        }
+
+        /* ---------------------------------------
+           CLICKABLE MEET ROWS
+        --------------------------------------- */
+
+        table.meets tr.meet-row:has(.toggle) {
+            cursor: pointer;
+        }
+
+        table.meets tr.meet-row:has(.toggle):hover td {
+            background-color: #f0f5f2;
+        }
+
+        .toggle {
+            font: inherit;
+            color: inherit;
+            background: none;
+            border: none;
+            padding: 0;
+            text-align: left;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .toggle:focus-visible,
+        .filter-btn:focus-visible,
+        .clear-btn:focus-visible {
+            outline: 2px solid #467a62;
+            outline-offset: 3px;
+        }
+
+        table.meets tr.meet-row:has(
+            .toggle[aria-expanded="true"]
+        ) td {
+            background-color: #edf4ef;
+        }
+
+        /* ---------------------------------------
+           EXPANDED MEET DETAILS
+        --------------------------------------- */
+
+        tr.detail-row td {
+            background: #fafafa;
+            padding: 1rem;
+        }
+
+        .detail {
+            display: flex;
+            gap: 1.25rem;
+            align-items: flex-start;
+        }
+
+        .detail img {
+            flex: 0 0 auto;
+            width: 320px;
+            max-width: 40%;
+            height: auto;
+            border-radius: 6px;
+        }
+
+        .detail-text {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .detail-text p {
+            margin: 0 0 0.6rem;
+        }
+
+        .detail-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* ---------------------------------------
+           MOBILE
+        --------------------------------------- */
+
+        @media (max-width: 600px) {
+
+            .detail {
+                flex-direction: column;
+            }
+
+            .detail img {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .meet-search {
+                max-width: 100%;
+            }
+
+            .table-wrap {
+                overflow-x: auto;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<header>
+
+    <h1>
+        <a href="index.html">ULGMC</a>
+    </h1>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="meets.html">Meets</a>
+        <a href="huts.html">Huts</a>
+        <a href="ulmc.html">ULMC</a>
+        <a href="archive.html">History</a>
+        <a href="join.html">Join</a>
+        <a href="https://www.ulgmc.org/about">About</a>
+        <a href="contact.html">Contact</a>
+    </nav>
+
+</header>
+
+
+<main>
+
     <h2>Meets list 2026/27</h2>
 
-    <div id="filters" class="filters" aria-label="Filter meets by activity"></div>
+    <p>
+        Explore our upcoming meets, from climbing and hillwalking
+        to social weekends and family-friendly trips.
+        Select a meet to view additional information where available.
+    </p>
+
+
+    <!-- ---------------------------------------
+         SEARCH AND FILTERS
+    --------------------------------------- -->
+
+    <div class="meet-controls">
+
+        <label for="meet-search">
+            <strong>Search meets</strong>
+        </label>
+
+        <input
+            type="search"
+            id="meet-search"
+            class="meet-search"
+            placeholder="Search by meet, location or host..."
+            autocomplete="off"
+        >
+
+        <p class="filter-heading">
+            Filter by activity
+        </p>
+
+        <div
+            id="filters"
+            class="filters"
+            role="group"
+            aria-label="Filter meets by activity">
+        </div>
+
+        <button
+            type="button"
+            id="clear-filters"
+            class="clear-btn">
+            Clear filters
+        </button>
+
+        <p
+            id="meet-count"
+            class="meet-results"
+            role="status"
+            aria-live="polite">
+        </p>
+
+    </div>
+
+
+    <!-- ---------------------------------------
+         MEETS TABLE
+    --------------------------------------- -->
 
     <div class="table-wrap">
-      <table class="meets">
-        <thead>
-          <tr><th>Date</th><th>Meet</th><th>Location</th><th>Host</th><th>Activities</th></tr>
-        </thead>
-        <tbody>
-        <!-- MEETS START -->
-        <tr data-activities="climbing|hillwalking"><td>Dec 11th – 13th</td><td>Early December Meet</td><td>Fallcliffe Cottage, Peak District</td><td>Alexander Campbell Cleere</td><td><div class="activities"><span class="tag">Climbing</span><span class="tag">Hillwalking</span></div></td></tr>
-        <tr data-activities="hillwalking|winter walking|feast"><td>Dec 28th – Jan 3rd</td><td>New Year Meet</td><td>Caseg Fraith, Eryri</td><td>Elanor Mott</td><td><div class="activities"><span class="tag">Hillwalking</span><span class="tag">Winter walking</span><span class="tag">Feast</span></div></td></tr>
-        <tr data-activities="skiing"><td>Feb 15th – 19th</td><td>Winter Trip</td><td><em>TBC</em></td><td>James Norris</td><td><div class="activities"><span class="tag">Skiing</span></div></td></tr>
-        <tr data-activities="climbing|hillwalking"><td>Mar 25th – 31st</td><td>Easter Meet</td><td>Caseg Fraith, Eryri</td><td>Elanor Mott &amp; Humphrey Allen</td><td><div class="activities"><span class="tag">Climbing</span><span class="tag">Hillwalking</span></div></td></tr>
-        <tr data-activities="hillwalking"><td>Apr 30th – May 3rd</td><td>Remembering Sam</td><td>Caseg Fraith, Eryri</td><td>Sviat Andre</td><td><div class="activities"><span class="tag">Hillwalking</span></div></td></tr>
-        <tr data-activities="climbing|camping|bank holiday"><td>May 28th – Jun 4th</td><td>Spring Bank Holiday</td><td>Trevedra Farm, Lands End</td><td>The Motts</td><td><div class="activities"><span class="tag">Climbing</span><span class="tag">Camping</span><span class="tag">Bank holiday</span></div></td></tr>
-        <tr data-activities="alpine"><td>Jun 19th – 30th</td><td>Alps</td><td></td><td><em>?</em></td><td><div class="activities"><span class="tag">Alpine</span></div></td></tr>
-        <tr data-activities="climbing"><td><em>June/July TBC</em></td><td>Lundy Island</td><td><em>TBC</em></td><td>Alexander Campbell Cleere</td><td><div class="activities"><span class="tag">Climbing</span></div></td></tr>
-        <tr data-activities="children|instruction"><td><em>Late July</em></td><td>Kids Meet</td><td><em>TBC</em></td><td>Ian Ross</td><td><div class="activities"><span class="tag">Children</span><span class="tag">Instruction</span></div></td></tr>
-        <tr data-activities="climbing|hillwalking|bank holiday"><td>Aug 26th – Sep 1st</td><td>August Bank Holiday</td><td>Caseg Fraith, Eryri</td><td>Keith Mott</td><td><div class="activities"><span class="tag">Climbing</span><span class="tag">Hillwalking</span><span class="tag">Bank holiday</span></div></td></tr>
-        <tr data-activities="fire|feast|children"><td>Nov 5th – 7th</td><td>Bonfire Meet</td><td>Fallcliffe Cottage, Peak District</td><td>The Motts</td><td><div class="activities"><span class="tag">Fire</span><span class="tag">Feast</span><span class="tag">Children</span></div></td></tr>
-        <tr data-activities="hillwalking|winter walking|feast"><td>Dec 29th – Jan 4th</td><td>New Year Meet</td><td>Caseg Fraith, Eryri</td><td>Elanor Mott</td><td><div class="activities"><span class="tag">Hillwalking</span><span class="tag">Winter walking</span><span class="tag">Feast</span></div></td></tr>
-        <!-- MEETS END -->
-        </tbody>
-      </table>
+
+        <table class="meets">
+
+            <thead>
+
+                <tr>
+                    <th>Date</th>
+                    <th>Meet</th>
+                    <th>Location</th>
+                    <th>Host</th>
+                    <th>Activities</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <!-- MEETS START -->
+
+<tr class="meet-row" data-activities="climbing|hillwalking" data-detail="detail-1"><td>Dec 11th – 13th</td><td><button type="button" class="toggle" aria-expanded="false" aria-controls="detail-1">Early December Meet</button></td><td>Fallcliffe Cottage, Peak District</td><td>Alexander Campbell Cleere</td><td><div class="activities"><span class="tag">Climbing</span><span class="tag">Hillwalking</span></div></td></tr>
+<tr class="detail-row" id="detail-1" hidden><td colspan="5"><div class="detail"><div class="detail-text"><p>Replace this with a short description: where we stay, what the weekend usually involves, who it suits.</p><p>Use a new line in the cell for a second paragraph, e.g. what to bring.</p></div></div></td></tr>
+
+<tr class="meet-row" data-activities="hillwalking|winter walking|feast"><td>Dec 28th – Jan 3rd</td><td>New Year Meet</td><td>Caseg Fraith, Eryri</td><td>Elanor Mott</td><td><div class="activities"><span class="tag">Hillwalking</span><span class="tag">Winter walking</span><span class="tag">Feast</span></div></td></tr>
+
+<tr class="meet-row" data-activities="skiing"><td>Feb 15th – 19th</td><td>Winter Trip</td><td><em>TBC</em></td><td>James Norris</td><td><div class="activities"><span class="tag">Skiing</span></div></td></tr>
+
+<tr class="meet-row" data-activities="climbing|hillwalking"><td>Mar 25th – 31st</td><td>Easter Meet</td><td>Caseg Fraith, Eryri</td><td>Elanor Mott &amp; Humphrey Allen</td><td><div class="activities"><span class="tag">Climbing</span><span class="tag">Hillwalking</span></div></td></tr>
+
+<tr class="meet-row" data-activities="hillwalking"><td>Apr 30th – May 3rd</td><td>Remembering Sam</td><td>Caseg Fraith, Eryri</td><td>Sviat Andre</td><td><div class="activities"><span class="tag">Hillwalking</span></div></td></tr>
+
+<tr class="meet-row" data-activities="climbing|camping|bank holiday"><td>May 28th – Jun 4th</td><td>Spring Bank Holiday</td><td>Trevedra Farm, Lands End</td><td>The Motts</td><td><div class="activities"><span class="tag">Climbing</span><span class="tag">Camping</span><span class="tag">Bank holiday</span></div></td></tr>
+
+<tr class="meet-row" data-activities="alpine"><td>Jun 19th – 30th</td><td>Alps</td><td></td><td><em>?</em></td><td><div class="activities"><span class="tag">Alpine</span></div></td></tr>
+
+<tr class="meet-row" data-activities="climbing"><td><em>June/July TBC</em></td><td>Lundy Island</td><td><em>TBC</em></td><td>Alexander Campbell Cleere</td><td><div class="activities"><span class="tag">Climbing</span></div></td></tr>
+
+<tr class="meet-row" data-activities="children|instruction"><td><em>Late July</em></td><td>Kids Meet</td><td><em>TBC</em></td><td>Ian Ross</td><td><div class="activities"><span class="tag">Children</span><span class="tag">Instruction</span></div></td></tr>
+
+<tr class="meet-row" data-activities="climbing|hillwalking|bank holiday"><td>Aug 26th – Sep 1st</td><td>August Bank Holiday</td><td>Caseg Fraith, Eryri</td><td>Keith Mott</td><td><div class="activities"><span class="tag">Climbing</span><span class="tag">Hillwalking</span><span class="tag">Bank holiday</span></div></td></tr>
+
+<tr class="meet-row" data-activities="fire|feast|children"><td>Nov 5th – 7th</td><td>Bonfire Meet</td><td>Fallcliffe Cottage, Peak District</td><td>The Motts</td><td><div class="activities"><span class="tag">Fire</span><span class="tag">Feast</span><span class="tag">Children</span></div></td></tr>
+
+<tr class="meet-row" data-activities="hillwalking|winter walking|feast"><td>Dec 29th – Jan 4th</td><td>New Year Meet</td><td>Caseg Fraith, Eryri</td><td>Elanor Mott</td><td><div class="activities"><span class="tag">Hillwalking</span><span class="tag">Winter walking</span><span class="tag">Feast</span></div></td></tr>
+<!-- MEETS END -->
+
+            </tbody>
+
+        </table>
+
     </div>
 
-    <p id="no-results" hidden>No meets match that activity.</p>
-    <p><em>Italics</em> denote unconfirmed details.</p>
+
+    <p id="no-results" hidden>
+        No meets match your search or selected activities.
+    </p>
+
+    <p>
+        <em>Italics</em> denote unconfirmed details.
+    </p>
+
+
+    <!-- ---------------------------------------
+         ATTENDING OR LEADING A MEET
+    --------------------------------------- -->
 
     <div class="card">
-      <h3>Attending or leading a meet</h3>
-      <p><strong>Members:</strong> Contact meet leaders directly to attend meets.</p>
-      <p>Thinking of running a meet?</p>
-      <p>The club is always looking for enthusiastic indviduals to run and lead meets. Please don't hestitate to reach out if you are keen to run one.</p>
-      <a class="button" href="contact.html">Contact the meets secretary</a>
+
+        <h3>Attending or leading a meet</h3>
+
+        <p>
+            <strong>Members:</strong>
+            Contact meet leaders directly to attend meets.
+        </p>
+
+        <p>
+            Thinking of running a meet?
+        </p>
+
+        <a class="button" href="contact.html">
+            Contact the meets secretary
+        </a>
+
     </div>
-  </main>
 
-  <footer>© ULGMC</footer>
+</main>
 
-  <script>
-    // Build filter buttons from the activities found in the table rows
-    (function () {
-      var rows = Array.prototype.slice.call(
-        document.querySelectorAll("table.meets tbody tr")
-      );
-      var filters = document.getElementById("filters");
-      var noResults = document.getElementById("no-results");
 
-      // Collect unique activities, keeping the display name from the tags
-      var names = {};
-      rows.forEach(function (row) {
+<footer>
+    © ULGMC
+</footer>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    "use strict";
+
+    // ---------------------------------------
+    // ELEMENTS
+    // ---------------------------------------
+
+    const table = document.querySelector("table.meets");
+
+    const rows = Array.from(
+        table.querySelectorAll("tr.meet-row")
+    );
+
+    const searchInput = document.getElementById("meet-search");
+
+    const clearButton = document.getElementById("clear-filters");
+
+    const filters = document.getElementById("filters");
+
+    const noResults = document.getElementById("no-results");
+
+    const meetCount = document.getElementById("meet-count");
+
+    const selectedActivities = new Set();
+
+
+    // ---------------------------------------
+    // BUILD ACTIVITY FILTERS
+    // ---------------------------------------
+
+    const activityNames = new Map();
+
+    rows.forEach(function (row) {
+
         row.querySelectorAll(".tag").forEach(function (tag) {
-          names[tag.textContent.trim().toLowerCase()] = tag.textContent.trim();
-        });
-      });
 
-      var keys = Object.keys(names).sort();
-      if (!keys.length) return;
+            const name = tag.textContent.trim();
 
-      function makeButton(label, key) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.className = "filter-btn";
-        b.textContent = label;
-        b.dataset.filter = key;
-        b.setAttribute("aria-pressed", "false");
-        filters.appendChild(b);
-        return b;
-      }
+            const key = name.toLowerCase();
 
-      var allBtn = makeButton("All", "");
-      allBtn.classList.add("active");
-      allBtn.setAttribute("aria-pressed", "true");
-      keys.forEach(function (k) { makeButton(names[k], k); });
+            if (name) {
+                activityNames.set(key, name);
+            }
 
-      filters.addEventListener("click", function (e) {
-        var btn = e.target.closest(".filter-btn");
-        if (!btn) return;
-        var key = btn.dataset.filter;
-
-        filters.querySelectorAll(".filter-btn").forEach(function (b) {
-          var on = b === btn;
-          b.classList.toggle("active", on);
-          b.setAttribute("aria-pressed", on ? "true" : "false");
         });
 
-        var shown = 0;
+    });
+
+
+    function createFilter(label, key) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.className = "filter-btn";
+
+        button.textContent = label;
+
+        button.dataset.filter = key;
+
+        button.setAttribute("aria-pressed", "false");
+
+        filters.appendChild(button);
+
+        return button;
+
+    }
+
+
+    createFilter("All", "");
+
+
+    Array.from(activityNames.keys())
+        .sort()
+        .forEach(function (key) {
+
+            createFilter(activityNames.get(key), key);
+
+        });
+
+
+    // ---------------------------------------
+    // UPDATE FILTER BUTTON APPEARANCE
+    // ---------------------------------------
+
+    function updateButtons() {
+
+        filters.querySelectorAll(".filter-btn").forEach(function (button) {
+
+            const key = button.dataset.filter;
+
+            const active = key === ""
+                ? selectedActivities.size === 0
+                : selectedActivities.has(key);
+
+            button.classList.toggle("active", active);
+
+            button.setAttribute(
+                "aria-pressed",
+                String(active)
+            );
+
+        });
+
+    }
+
+
+    // ---------------------------------------
+    // SEARCH AND FILTER
+    // ---------------------------------------
+
+    function applyFilters() {
+
+        const query = searchInput.value
+            .trim()
+            .toLowerCase();
+
+        let shown = 0;
+
+
         rows.forEach(function (row) {
-          var acts = (row.dataset.activities || "").split("|");
-          var match = !key || acts.indexOf(key) !== -1;
-          row.hidden = !match;
-          if (match) shown++;
+
+            const text = row.textContent.toLowerCase();
+
+            const activities = (
+                row.dataset.activities || ""
+            )
+                .split("|")
+                .map(function (activity) {
+                    return activity.trim();
+                });
+
+
+            // Search by meet, location, host or activity
+
+            const matchesSearch =
+                !query || text.includes(query);
+
+
+            // Match any selected activity
+
+            const matchesActivity =
+                selectedActivities.size === 0 ||
+                activities.some(function (activity) {
+
+                    return selectedActivities.has(activity);
+
+                });
+
+
+            const visible =
+                matchesSearch && matchesActivity;
+
+
+            row.classList.toggle(
+                "is-filtered",
+                !visible
+            );
+
+
+            // Keep expanded descriptions in sync
+
+            if (row.dataset.detail) {
+
+                const detail = document.getElementById(
+                    row.dataset.detail
+                );
+
+                if (detail) {
+
+                    detail.classList.toggle(
+                        "is-filtered",
+                        !visible
+                    );
+
+                    if (!visible) {
+
+                        detail.hidden = true;
+
+                        const button = row.querySelector(".toggle");
+
+                        if (button) {
+
+                            button.setAttribute(
+                                "aria-expanded",
+                                "false"
+                            );
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+
+            if (visible) {
+                shown++;
+            }
+
         });
+
+
+        // Results counter
+
+        meetCount.textContent =
+            `Showing ${shown} of ${rows.length} meets`;
+
+
+        // No results message
+
         noResults.hidden = shown !== 0;
-      });
-    })();
-  </script>
+
+    }
+
+
+    // ---------------------------------------
+    // LIVE SEARCH
+    // ---------------------------------------
+
+    searchInput.addEventListener("input", function () {
+
+        applyFilters();
+
+    });
+
+
+    // ---------------------------------------
+    // ACTIVITY FILTER BUTTONS
+    // ---------------------------------------
+
+    filters.addEventListener("click", function (event) {
+
+        const button = event.target.closest(".filter-btn");
+
+        if (!button) return;
+
+        const key = button.dataset.filter;
+
+
+        if (key === "") {
+
+            selectedActivities.clear();
+
+        } else if (selectedActivities.has(key)) {
+
+            selectedActivities.delete(key);
+
+        } else {
+
+            selectedActivities.add(key);
+
+        }
+
+
+        updateButtons();
+
+        applyFilters();
+
+    });
+
+
+    // ---------------------------------------
+    // CLEAR FILTERS
+    // ---------------------------------------
+
+    clearButton.addEventListener("click", function () {
+
+        searchInput.value = "";
+
+        selectedActivities.clear();
+
+        updateButtons();
+
+        applyFilters();
+
+    });
+
+
+    // ---------------------------------------
+    // EXPAND / COLLAPSE MEET DETAILS
+    // ---------------------------------------
+
+    table.addEventListener("click", function (event) {
+
+        const row = event.target.closest("tr.meet-row");
+
+        if (!row) return;
+
+        const button = row.querySelector(".toggle");
+
+        if (!button) return;
+
+        const detail = document.getElementById(
+            button.getAttribute("aria-controls")
+        );
+
+        if (!detail) return;
+
+        const isOpen =
+            button.getAttribute("aria-expanded") === "true";
+
+
+        // Close other expanded meets
+
+        table.querySelectorAll(".toggle").forEach(function (otherButton) {
+
+            if (otherButton === button) return;
+
+            otherButton.setAttribute(
+                "aria-expanded",
+                "false"
+            );
+
+            const otherDetail = document.getElementById(
+                otherButton.getAttribute("aria-controls")
+            );
+
+            if (otherDetail) {
+                otherDetail.hidden = true;
+            }
+
+        });
+
+
+        // Toggle selected meet
+
+        button.setAttribute(
+            "aria-expanded",
+            String(!isOpen)
+        );
+
+        detail.hidden = isOpen;
+
+    });
+
+
+    // ---------------------------------------
+    // INITIALISE
+    // ---------------------------------------
+
+    updateButtons();
+
+    applyFilters();
+
+});
+
+</script>
+
 </body>
 </html>

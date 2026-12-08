@@ -1,139 +1,324 @@
-"""Rebuild the meets table in meets.html from meets.xlsx.
-
-Excel columns (row 1 = headers):
-  Date, Meet, Location, Host, Activities, Description, Image
-- Activities: separate with commas, e.g.  Climbing, Hillwalking, Feast
-- Description: plain text; a new line in the cell starts a new paragraph
-- Image: a filename in the images/ folder next to this script, e.g. fallcliffe.jpg
-- Italic text in Date/Meet/Location/Host marks that detail as unconfirmed
-
-Usage (from the main website folder):
-  python3 meets_section/build_meets.py
-Needs: pip install openpyxl
 """
+Rebuild the ULGMC meets table from meets.xlsx.
+
+Excel columns:
+Date, Meet, Location, Host, Activities, Description, Image
+
+- Activities are comma-separated.
+- New lines in descriptions become separate paragraphs.
+- Images are stored in meets_section/images/.
+- Italic Excel cells indicate unconfirmed details.
+
+Run from the main website folder:
+
+    python meets_section/build_meets.py
+
+Requires:
+    pip install openpyxl
+"""
+
 from html import escape
 from pathlib import Path
+from datetime import datetime, date
 
 from openpyxl import load_workbook
 
-HERE = Path(__file__).parent
+
+# --------------------------------------------------
+# FILE PATHS
+# --------------------------------------------------
+
+HERE = Path(__file__).resolve().parent
+
 XLSX = HERE / "meets.xlsx"
-PAGE = HERE / "meets.html"
+
+# meets.html is in the main website folder
+PAGE = HERE.parent / "meets.html"
+
 IMAGES = HERE / "images"
+
 START = "<!-- MEETS START -->"
 END = "<!-- MEETS END -->"
+
 FIELDS = ["date", "meet", "location", "host"]
 REQUIRED = FIELDS + ["activities"]
 
 
+# --------------------------------------------------
+# READ EXCEL
+# --------------------------------------------------
+
 def read_meets():
+
+    if not XLSX.exists():
+        raise SystemExit(f"Excel file not found: {XLSX}")
+
     wb = load_workbook(XLSX, data_only=True)
     ws = wb.active
 
     headers = {}
-    for idx, c in enumerate(ws[1]):
-        if c.value:
-            headers[str(c.value).strip().lower()] = idx
 
-    missing = [h for h in REQUIRED if h not in headers]
+    for idx, cell in enumerate(ws[1]):
+        if cell.value:
+            headers[str(cell.value).strip().lower()] = idx
+
+    missing = [
+        field for field in REQUIRED
+        if field not in headers
+    ]
+
     if missing:
-        raise SystemExit(f"Missing column(s) in {XLSX.name}: {', '.join(missing)}")
+        wb.close()
+        raise SystemExit(
+            f"Missing Excel columns: {', '.join(missing)}"
+        )
 
     def text(row, name):
-        if name not in headers:  # Description / Image are optional columns
+
+        if name not in headers:
             return ""
-        v = row[headers[name]].value
-        return "" if v is None else str(v).strip()
+
+        value = row[headers[name]].value
+
+        if value is None:
+            return ""
+
+        # Format genuine Excel date cells
+        if name == "date" and isinstance(value, (datetime, date)):
+            return f"{value.day} {value.strftime('%B %Y')}"
+
+        return str(value).strip()
 
     meets = []
+
     for row in ws.iter_rows(min_row=2):
-        if not any(c.value not in (None, "") for c in row):
-            continue  # skip blank rows
+
+        # Ignore completely empty rows
+        if not any(
+            cell.value not in (None, "")
+            for cell in row
+        ):
+            continue
 
         meet = {"tbc": []}
-        for f in FIELDS:
-            meet[f] = text(row, f)
-            if row[headers[f]].font and row[headers[f]].font.italic:
-                meet["tbc"].append(f)
 
-        meet["activities"] = [a.strip() for a in text(row, "activities").split(",") if a.strip()]
+        for field in FIELDS:
+
+            meet[field] = text(row, field)
+
+            excel_cell = row[headers[field]]
+
+            if excel_cell.font and excel_cell.font.italic:
+                meet["tbc"].append(field)
+
+        meet["activities"] = [
+            activity.strip()
+            for activity in text(row, "activities").split(",")
+            if activity.strip()
+        ]
+
         meet["description"] = text(row, "description")
         meet["image"] = text(row, "image")
+
         meets.append(meet)
+
+    wb.close()
 
     return meets
 
 
-def cell(meet, field):
-    t = escape(meet[field])
-    if t and field in meet["tbc"]:
-        return f"<em>{t}</em>"
-    return t
+# --------------------------------------------------
+# FORMAT TABLE CELLS
+# --------------------------------------------------
+
+def format_cell(meet, field):
+
+    value = escape(meet[field])
+
+    if value and field in meet["tbc"]:
+        return f"<em>{value}</em>"
+
+    return value
 
 
-def detail_html(m):
+# --------------------------------------------------
+# GENERATE MEET DETAILS
+# --------------------------------------------------
+
+def detail_html(meet):
+
     parts = []
-    if m["image"]:
-        if not (IMAGES / m["image"]).exists():
-            print(f"Warning: images/{m['image']} not found (meet: {m['meet']})")
-        src = escape("images/" + m["image"], quote=True)
-        alt = escape(m["meet"], quote=True)
-        parts.append(f'<img src="{src}" alt="{alt}" loading="lazy">')
-    paras = [p.strip() for p in m["description"].splitlines() if p.strip()]
-    if paras:
-        body = "".join(f"<p>{escape(p)}</p>" for p in paras)
-        parts.append(f'<div class="detail-text">{body}</div>')
+
+    # Add photograph if available
+    if meet["image"]:
+
+        image_path = IMAGES / meet["image"]
+
+        if image_path.is_file():
+
+            # Path relative to meets.html in website root
+            src = escape(
+                "meets_section/images/" + meet["image"],
+                quote=True
+            )
+
+            alt = escape(meet["meet"], quote=True)
+
+            parts.append(
+                f'<img src="{src}" '
+                f'alt="{alt}" loading="lazy">'
+            )
+
+        else:
+            print(
+                f"Warning: image not found: {image_path}"
+            )
+
+    # Add description paragraphs
+    paragraphs = [
+        paragraph.strip()
+        for paragraph in meet["description"].splitlines()
+        if paragraph.strip()
+    ]
+
+    if paragraphs:
+
+        body = "".join(
+            f"<p>{escape(paragraph)}</p>"
+            for paragraph in paragraphs
+        )
+
+        parts.append(
+            f'<div class="detail-text">{body}</div>'
+        )
+
     return "".join(parts)
 
 
-def build_rows(i, m):
-    data = escape("|".join(a.lower() for a in m["activities"]), quote=True)
-    tags = "".join(f'<span class="tag">{escape(a)}</span>' for a in m["activities"])
-    detail = detail_html(m)
+# --------------------------------------------------
+# GENERATE HTML TABLE ROWS
+# --------------------------------------------------
 
-    meet_cell = cell(m, "meet")
-    attrs = f'class="meet-row" data-activities="{data}"'
+def build_rows(index, meet):
+
+    activities = escape(
+        "|".join(
+            activity.lower()
+            for activity in meet["activities"]
+        ),
+        quote=True
+    )
+
+    tags = "".join(
+        f'<span class="tag">{escape(activity)}</span>'
+        for activity in meet["activities"]
+    )
+
+    detail = detail_html(meet)
+
+    attributes = (
+        f'class="meet-row" '
+        f'data-activities="{activities}"'
+    )
+
+    meet_name = format_cell(meet, "meet")
+
+    # Only expandable when description/image exists
     if detail:
-        did = f"detail-{i}"
-        meet_cell = (
-            f'<button type="button" class="toggle" aria-expanded="false" '
-            f'aria-controls="{did}"><span class="chev" aria-hidden="true">▸</span> '
-            f"{meet_cell}</button>"
+
+        detail_id = f"detail-{index}"
+
+        attributes += f' data-detail="{detail_id}"'
+
+        # Accessible button, without triangle
+        meet_name = (
+            f'<button type="button" '
+            f'class="toggle" '
+            f'aria-expanded="false" '
+            f'aria-controls="{detail_id}">'
+            f'{meet_name}'
+            f'</button>'
         )
-        attrs += f' data-detail="{did}"'
 
     row = (
-        f"        <tr {attrs}>"
-        f"<td>{cell(m, 'date')}</td>"
-        f"<td>{meet_cell}</td>"
-        f"<td>{cell(m, 'location')}</td>"
-        f"<td>{cell(m, 'host')}</td>"
+        f'\n<tr {attributes}>'
+        f'<td>{format_cell(meet, "date")}</td>'
+        f'<td>{meet_name}</td>'
+        f'<td>{format_cell(meet, "location")}</td>'
+        f'<td>{format_cell(meet, "host")}</td>'
         f'<td><div class="activities">{tags}</div></td>'
-        "</tr>"
+        f'</tr>'
     )
+
+    # Hidden expandable row
     if detail:
+
         row += (
-            f'\n        <tr class="detail-row" id="{did}" hidden>'
-            f'<td colspan="5"><div class="detail">{detail}</div></td></tr>'
+            f'\n<tr class="detail-row" '
+            f'id="{detail_id}" hidden>'
+            f'<td colspan="5">'
+            f'<div class="detail">{detail}</div>'
+            f'</td></tr>'
         )
+
     return row
 
 
+# --------------------------------------------------
+# UPDATE HTML
+# --------------------------------------------------
+
 def main():
+
     meets = read_meets()
-    rows = "\n".join(build_rows(i, m) for i, m in enumerate(meets, start=1))
+
+    rows = "\n".join(
+        build_rows(index, meet)
+        for index, meet in enumerate(meets, start=1)
+    )
+
+    if not PAGE.exists():
+        raise SystemExit(
+            f"Cannot find meets.html at: {PAGE}"
+        )
 
     html = PAGE.read_text(encoding="utf-8")
+
     if START not in html or END not in html:
-        raise SystemExit(f"Could not find {START} and {END} in {PAGE.name}")
+        raise SystemExit(
+            "Could not find MEETS START and MEETS END markers."
+        )
 
-    before = html.split(START)[0]
-    after = html.split(END)[1]
-    PAGE.write_text(f"{before}{START}\n{rows}\n        {END}{after}", encoding="utf-8")
+    before = html.split(START, 1)[0]
+    after = html.split(END, 1)[1]
 
-    with_detail = sum(1 for m in meets if m["description"] or m["image"])
-    print(f"Wrote {len(meets)} meets to {PAGE.name} ({with_detail} with details)")
+    updated_html = (
+        f"{before}"
+        f"{START}\n"
+        f"{rows}\n"
+        f"{END}"
+        f"{after}"
+    )
 
+    PAGE.write_text(
+        updated_html,
+        encoding="utf-8"
+    )
+
+    with_details = sum(
+        bool(detail_html(meet))
+        for meet in meets
+    )
+
+    print(
+        f"Wrote {len(meets)} meets to {PAGE.name} "
+        f"({with_details} with details)"
+    )
+
+
+# --------------------------------------------------
+# RUN SCRIPT
+# --------------------------------------------------
 
 if __name__ == "__main__":
     main()
